@@ -1,7 +1,54 @@
 
 const LIMITE = 100;
+const CHAVE_STORAGE = "lista_compras_itens";
 
-let itens = [];
+
+function carregarItens() {
+
+    try {
+
+        const dados = localStorage.getItem(CHAVE_STORAGE);
+
+        if (dados === null || dados === "") {
+            return [];
+        }
+
+        const itensSalvos = JSON.parse(dados);
+
+        if (Array.isArray(itensSalvos)) {
+            return itensSalvos;
+        }
+
+        return [];
+
+    } catch (erro) {
+
+        console.error("Erro ao carregar os itens:", erro);
+        return [];
+
+    }
+
+}
+
+
+function salvarItens() {
+
+    try {
+
+        const dados = JSON.stringify(itens);
+
+        localStorage.setItem(CHAVE_STORAGE, dados);
+
+    } catch (erro) {
+
+        console.error("Erro ao salvar os itens:", erro);
+
+    }
+
+}
+
+
+let itens = carregarItens();
 
 const inputNome = document.querySelector("#nome");
 const inputPreco = document.querySelector("#preco");
@@ -44,6 +91,9 @@ btnAdicionar.addEventListener("click", function() {
         preco: preco,
         quantidade: quantidade
     });
+
+   
+    salvarItens();
 
     inputNome.value = "";
     inputPreco.value = "";
@@ -114,6 +164,9 @@ btnDesfazer.addEventListener("click", function() {
 
     itens.pop();
 
+   
+    salvarItens();
+
     atualizarTela();
 
 });
@@ -122,10 +175,14 @@ btnLimpar.addEventListener("click", function() {
 
     itens = [];
 
+  
+    salvarItens();
+
     mensagemEl.textContent = "";
 
     atualizarTela();
 
 });
+
 
 atualizarTela();
